@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>لوحة تحكم المتجر</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background-color: #f4f7f6; margin: 0; padding: 20px; }
+        .dashboard { max-width: 900px; margin: auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: #333; }
+        .stats-container { display: flex; gap: 20px; margin-bottom: 20px; }
+        .stat-box { flex: 1; background: #007bff; color: white; padding: 20px; border-radius: 8px; text-align: center; }
+        .stat-box h2 { margin: 0; font-size: 18px; }
+        .stat-box p { margin: 10px 0 0; font-size: 28px; font-weight: bold; }
+        .stat-box.green { background: #28a745; }
+        .add-form { display: flex; gap: 10px; margin-bottom: 20px; background: #eef2f5; padding: 15px; border-radius: 8px; }
+        .add-form input { flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 5px; }
+        .add-form button { padding: 10px 20px; background: #333; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; text-align: right; border-bottom: 1px solid #ddd; }
+        th { background-color: #333; color: white; }
+        .sell-btn { background: #ffc107; color: #333; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        .sell-btn:hover { background: #e0a800; }
+        .out-of-stock { color: red; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="dashboard">
+    <h1>لوحة تحكم إدارة المتجر</h1>
+    
+    <div class="stats-container">
+        <div class="stat-box">
+            <h2>إجمالي المنتجات في المخزن</h2>
+            <p id="totalStock">0</p>
+        </div>
+        <div class="stat-box green">
+            <h2>إجمالي الأرباح (Revenue)</h2>
+            <p id="totalRevenue">0 $</p>
+        </div>
+    </div>
+
+    <div class="add-form">
+        <input type="text" id="newName" placeholder="اسم المنتج الجديد">
+        <input type="number" id="newPrice" placeholder="السعر ($)">
+        <input type="number" id="newStock" placeholder="الكمية">
+        <button onclick="addProduct()">إضافة منتج</button>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>اسم المنتج</th>
+                <th>السعر</th>
+                <th>المخزون</th>
+                <th>عملية</th>
+            </tr>
+        </thead>
+        <tbody id="productTableBody">
+            <!-- البيانات هتظهر هنا بالجافاسكريبت -->
+        </tbody>
+    </table>
+</div>
+
+<script>
+    // دي "قاعدة البيانات" بتاعتنا في المتصفح (بتحاكي الـ SQL)
+    let products = [
+        { id: 1, name: "لابتوب", price: 5000, stock: 10 },
+        { id: 2, name: "هاتف ذكي", price: 2000, stock: 20 },
+        { id: 3, name: "قميص", price: 150, stock: 50 },
+        { id: 4, name: "مصباح", price: 50, stock: 100 }
+    ];
+    
+    let totalRevenue = 0;
+
+    // دالة عشان نرسم الجدول ونحدث الأرقام
+    function renderTable() {
+        const tbody = document.getElementById('productTableBody');
+        tbody.innerHTML = '';
+        let totalStockCount = 0;
+
+        products.forEach((product, index) => {
+            totalStockCount += product.stock;
+            
+            let stockDisplay = product.stock > 0 ? product.stock + ' قطعة' : '<span class="out-of-stock">نفدت الكمية</span>';
+            let btnDisplay = product.stock > 0 ? `<button class="sell-btn" onclick="sellProduct(${index})">بيع</button>` : '';
+
+            tbody.innerHTML += `
+                <tr>
+                    <td>${product.name}</td>
+                    <td>${product.price} $</td>
+                    <td>${stockDisplay}</td>
+                    <td>${btnDisplay}</td>
+                </tr>
+            `;
+        });
+
+        document.getElementById('totalStock').innerText = totalStockCount;
+        document.getElementById('totalRevenue').innerText = totalRevenue + " $";
+    }
+
+    // دالة البيع (بتخصم من المخزون وتزود الأرباح)
+    function sellProduct(index) {
+        if (products[index].stock > 0) {
+            products[index].stock--;
+            totalRevenue += products[index].price;
+            renderTable();
+        }
+    }
+
+    // دالة إضافة منتج جديد
+    function addProduct() {
+        const name = document.getElementById('newName').value;
+        const price = parseFloat(document.getElementById('newPrice').value);
+        const stock = parseInt(document.getElementById('newStock').value);
+
+        if (name && price && stock) {
+            products.push({ id: products.length + 1, name: name, price: price, stock: stock });
+            document.getElementById('newName').value = '';
+            document.getElementById('newPrice').value = '';
+            document.getElementById('newStock').value = '';
+            renderTable();
+        } else {
+            alert("الرجاء إدخال بيانات صحيحة للمنتج!");
+        }
+    }
+
+    // تشغيل الرسم أول ما الصفحة تفتح
+    renderTable();
+</script>
+</body>
+</html>
